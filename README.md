@@ -19,7 +19,7 @@
 | 构建日志（时间线，含失败与修正） | `BUILD_LOG.md` |
 | 版本与实验号演进 | `CHANGELOG.md` |
 | 机器可读索引 | `llms.txt` |
-| 结构化页面文案 | `ai/home.md` |
+| 结构化页面文案 | `ai/home.md`（源文件）；Jekyll 渲染页 `ai/home.html` |
 | 社区共治 | `GOVERNANCE.md` |
 | 真实指标与决议 | `index.html` 的 Live Metrics / Decisions 区 |
 | 核验脚本 | `verify.py`、`qa_live.py` |

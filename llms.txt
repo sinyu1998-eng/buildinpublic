@@ -16,7 +16,8 @@
 #   3. Every metric is reproducible with the read-only scripts named in BUILD_LOG.md.
 
 ## Pages
-Home            https://sinyu1998-eng.github.io/buildinpublic/ai/home.md
+Home            https://sinyu1998-eng.github.io/buildinpublic/ai/home.html
+Home (MD src)   https://github.com/sinyu1998-eng/buildinpublic/blob/main/ai/home.md
 Build log       https://sinyu1998-eng.github.io/buildinpublic/BUILD_LOG.md
 Changelog       https://sinyu1998-eng.github.io/buildinpublic/CHANGELOG.md
 README          https://sinyu1998-eng.github.io/buildinpublic/README.md

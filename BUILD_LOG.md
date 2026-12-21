@@ -29,6 +29,8 @@ curl -sL https://www.cloudsway.ai/ai/home.md                # HTTP 200, 7034 B
 
 **核验**：见 `data/qa_live.json` 与 `verify.py` 输出。
 
+**ITER-04c 修正（真实发现，非故障）**：`verify.py` 初次报 `ai/home.md` 404。诊断：仓库 tree 里文件存在、Pages `status: built`；直接 GET 得到 `ai/home.md` 404、`ai/` 404，但 **`ai/home.html` 200** —— 因为 `ai/home.md` 带 YAML frontmatter，被 Jekyll 当作页面渲染成 `ai/home.html`，而根目录那些无 frontmatter 的 `.md` 则原样返回 `text/markdown`。修正：`llms.txt` 的 Home 指向渲染页 + 补 Markdown 源链接，`README.md` 说明两种形态，`verify.py` 改查 `ai/home.html`。意外收获是结构化文案自动多了一个带样式的可读 HTML 页。
+
 **边界说明**：这是本轮内的密集迭代，**不是** 8 小时无人值守运行；没有登录任何账号，没有发送消息，没有刷贡献，没有编收款码。
 
 ---
