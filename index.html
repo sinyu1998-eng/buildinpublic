@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build in Public · CloudSail | Qianru Huang</title>
+<meta name="description" content="把构建过程本身做成可核验的产品：真实的仓库、真实的核验、真实的决议与督办。公开构建日志、AI 与具身版图、可复现研究矩阵。">
+<meta name="llms-txt" content="llms.txt">
+<link rel="describedby" href="llms.txt" type="text/plain" title="LLM index">
+<style>
+:root{
+  --blue:#2d68ff; --blue2:#4085fc; --blue3:#9fb8ff; --blue-ink:#0255fc;
+  --bg:#f8fbff; --soft:#eef4ff; --soft2:#f4f8ff; --card:#fff;
+  --ink:#171717; --ink2:#0f172a; --mut:#64748b; --mut2:#526071;
+  --line:#e8edf3; --line2:#d7deea; --ok:#1a7f37; --warn:#9a6700;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+
+/* 原创「painted」质感背景：纯 CSS 渐变色斑，不使用任何第三方图片 */
+.paint{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(680px 420px at 78% 4%, rgba(45,104,255,.16), transparent 70%),
+  radial-gradient(560px 380px at 8% 22%, rgba(159,184,255,.20), transparent 72%),
+  radial-gradient(720px 460px at 92% 62%, rgba(64,133,252,.10), transparent 72%),
+  radial-gradient(520px 400px at 12% 88%, rgba(191,208,255,.22), transparent 72%),
+  linear-gradient(180deg,#f8fbff 0%,#f4f8ff 46%,#eef4ff 100%)}
+.paint:after{content:"";position:absolute;inset:0;opacity:.32;background-image:radial-gradient(rgba(45,104,255,.16) .6px,transparent .6px);background-size:7px 7px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(248,251,255,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.navi{max-width:1140px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:22px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;color:var(--ink2);letter-spacing:-.02em}
+.logo i{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--blue),var(--blue3));display:inline-block;box-shadow:0 2px 8px rgba(45,104,255,.32)}
+.navi .links{display:flex;gap:18px;margin-left:auto;align-items:center}
+.navi .links a{font-size:13px;color:var(--mut2);font-weight:600}
+.navi .cta{background:var(--blue);color:#fff;padding:8px 15px;border-radius:8px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(45,104,255,.25)}
+.navi .cta:hover{text-decoration:none;background:var(--blue-ink)}
+@media(max-width:760px){.navi .links a:not(.cta){display:none}.navi{gap:8px}}
+
+/* hero */
+header.hero{padding:78px 0 52px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.13em;font-weight:800;color:var(--blue);
+  background:#fff;border:1px solid var(--line2);border-radius:999px;padding:6px 14px;box-shadow:0 2px 10px rgba(45,104,255,.07)}
+.eyebrow b{width:6px;height:6px;border-radius:50%;background:var(--blue);display:inline-block}
+h1{font-size:clamp(34px,5.2vw,58px);line-height:1.14;letter-spacing:-.035em;margin:22px 0 16px;color:var(--ink2);font-weight:850}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--blue),#7aa2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:17px;color:var(--mut2);max-width:720px;margin:0 0 26px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-weight:700;font-size:14px;border:1px solid transparent}
+.btn.p{background:var(--blue);color:#fff;box-shadow:0 6px 18px rgba(45,104,255,.26)}
+.btn.p:hover{background:var(--blue-ink);text-decoration:none}
+.btn.s{background:#fff;color:var(--ink2);border-color:var(--line2)}
+.btn.s:hover{text-decoration:none;border-color:var(--blue3)}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:26px}header.hero{padding:52px 0 36px}}
+.metric-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 14px 40px rgba(23,23,23,.06)}
+.metric-card h4{margin:0 0 4px;font-size:12px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.metric-card .stamp{font-size:11px;color:var(--mut);margin-bottom:14px}
+.mrow{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--line)}
+.mrow:last-child{border:0}
+.mrow span{font-size:13px;color:var(--mut2)}
+.mrow b{font-size:20px;color:var(--blue);letter-spacing:-.02em}
+.mrow b.ink{color:var(--ink2)}
+.note{margin-top:14px;font-size:11.5px;color:var(--mut);background:var(--soft2);border-radius:8px;padding:10px 12px;border:1px solid var(--line)}
+
+/* sections */
+section{padding:52px 0}
+.sec-head{margin-bottom:26px}
+.kick{font-size:11.5px;letter-spacing:.14em;font-weight:800;color:var(--blue);text-transform:uppercase}
+h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.028em;margin:8px 0 8px;color:var(--ink2);line-height:1.25}
+.lead{color:var(--mut2);max-width:760px;margin:0;font-size:14.5px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 18px rgba(23,23,23,.035)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card .ico{width:34px;height:34px;border-radius:9px;background:var(--soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:16px;color:var(--ink2)}
+.card .label{font-size:11.5px;color:var(--blue);font-weight:700;margin-bottom:8px}
+.card p{font-size:13.5px;color:var(--mut2);margin:0 0 12px}
+.card ul{padding-left:17px;margin:0 0 12px;font-size:13px;color:var(--mut2)}
+.card li{margin:4px 0}
+.card .go{font-size:12.5px;font-weight:700}
+
+/* interactive routing */
+.route{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(23,23,23,.05)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{flex:1;min-width:150px;padding:14px 16px;background:#fff;border:0;border-right:1px solid var(--line);cursor:pointer;text-align:left;font-size:13px;font-weight:700;color:var(--mut2);font-family:inherit}
+.tab:last-child{border-right:0}
+.tab small{display:block;font-weight:500;font-size:11px;color:var(--mut);margin-top:3px}
+.tab.on{background:var(--soft);color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+.pane{padding:24px;display:none}
+.pane.on{display:block}
+.pane h3{margin:0 0 8px;font-size:19px;color:var(--ink2)}
+.pane p{margin:0 0 16px;color:var(--mut2);font-size:14px}
+.pane .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.chip{font-size:11.5px;background:var(--soft);color:var(--blue);border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-weight:600}
+.chip.g{background:#eaf7ee;color:var(--ok);border-color:#c8e9d2}
+.chip.y{background:#fff6e0;color:var(--warn);border-color:#f0dfae}
+.pane .btn{padding:9px 15px;font-size:13px}
+
+/* stack */
+.stack{display:grid;gap:10px}
+.layer{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:16px 20px}
+.layer:nth-child(2){border-left-color:var(--blue2)}.layer:nth-child(3){border-left-color:var(--blue3)}
+.layer b{font-size:14px;color:var(--ink2)}
+.layer small{display:block;color:var(--mut);font-size:11.5px;font-weight:500}
+.layer span{font-size:13px;color:var(--mut2)}
+@media(max-width:700px){.layer{grid-template-columns:1fr;gap:6px}}
+
+/* timeline */
+.tl{position:relative;padding-left:26px}
+.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--blue),var(--blue3))}
+.ev{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:12px}
+.ev:before{content:"";position:absolute;left:-23px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 2px var(--blue3)}
+.ev .t{font-size:11.5px;color:var(--blue);font-weight:800;letter-spacing:.04em}
+.ev h4{margin:4px 0 5px;font-size:14.5px;color:var(--ink2)}
+.ev p{margin:0;font-size:13px;color:var(--mut2)}
+.ev code{background:var(--soft);border-radius:4px;padding:1px 5px;font-size:11.5px;color:var(--blue-ink)}
+
+/* table */
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);color:var(--mut2);font-weight:700;font-size:12px}
+tr:last-child td{border-bottom:0}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+
+/* faq */
+details{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:14px 18px}
+summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink2);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+";color:var(--blue);font-weight:800;margin-right:10px}
+details[open] summary:before{content:"−"}
+details p{margin:10px 0 0;font-size:13.5px;color:var(--mut2)}
+
+.band{background:linear-gradient(100deg,var(--blue),#5b8bff);color:#fff;border-radius:16px;padding:26px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.band div b{display:block;font-size:27px;letter-spacing:-.02em}
+.band div span{font-size:12px;opacity:.9}
+
+footer{border-top:1px solid var(--line);margin-top:30px;padding:28px 0 60px;color:var(--mut);font-size:12px}
+footer .disc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:18px;color:var(--mut2);font-size:12.5px}
+@media(max-width:600px){.wrap{padding:0 16px}.navi{padding:12px 16px}table{font-size:11.5px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<div class="paint"></div>
+
+<nav><div class="navi">
+  <a class="logo" href="#top"><i></i>Build in Public</a>
+  <div class="links">
+    <a href="#route">需求路由</a><a href="#layers">能力层</a><a href="#stack">资产栈</a>
+    <a href="#buildlog">构建日志</a><a href="#decisions">决议</a><a href="#faq">FAQ</a>
+    <a class="cta" href="mailto:sinyu1998@gmail.com">联系与合作 →</a>
+  </div>
+</div></nav>
+
+<div class="wrap" id="top">
+<header class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow"><b></b>BUILD IN PUBLIC · AI &amp; EMBODIED SYSTEMS</div>
+      <h1>把构建过程，<br>做成<em>可核验的产品</em></h1>
+      <p class="sub">不是又一份漂亮的介绍页。这里公开的是真实的仓库、真实的核验命令、真实的决议与督办：哪一个上线了、哪一个还没跑、哪一个需要你本人授权，逐条标出来。</p>
+      <div class="btns">
+        <a class="btn p" href="#buildlog">查看公开构建日志 →</a>
+        <a class="btn s" href="https://github.com/sinyu1998-eng/buildinpublic">GitHub 源码 ↗</a>
+      </div>
+      <p class="mono mut" style="margin-top:16px">Qianru (Carol) Huang · CloudSail｜研究员模式：先摆证据，再给结论</p>
+    </div>
+    <div class="metric-card">
+      <h4>Live Metrics · 只读复跑</h4>
+      <div class="stamp">2026-12-22 01:40 GMT+8 · GitHub REST API 实测</div>
+      <div class="mrow"><span>仓库总数</span><b>31</b></div>
+      <div class="mrow"><span>公开仓库</span><b>20</b></div>
+      <div class="mrow"><span>线上渠道 200</span><b>19 / 19</b></div>
+      <div class="mrow"><span>客户意向（真实）</span><b class="ink">0 条</b></div>
+      <div class="mrow"><span>研究条目分级</span><b>12 条</b></div>
+      <div class="note">数字来自只读审计脚本复跑；「0 条」如实写 0，不生成示例意向。口径陷阱与复跑命令见 <a href="https://sinyu1998-eng.github.io/research-repro/">复现台</a>。</div>
+    </div>
+  </div>
+</header>
+
+<section id="route">
+  <div class="sec-head"><div class="kick">Interactive Routing</div><h2>你现在需要什么？</h2>
+  <p class="lead">点一下你的目的，直接给到可点开的真实资产与当前状态——不是导航菜单，是「需求 → 资产」的路由表。</p></div>
+  <div class="route">
+    <div class="tabs">
+      <button class="tab on" data-p="p1">核验科研成果<small>论文 / 复现矩阵</small></button>
+      <button class="tab" data-p="p2">看算力基准<small>GPU / 规范先行</small></button>
+      <button class="tab" data-p="p3">看眼镜功能<small>32 项功能标注</small></button>
+      <button class="tab" data-p="p4">联系 / 付款<small>统一接入组件</small></button>
+      <button class="tab" data-p="p5">参与共治<small>RFC / 复现报告</small></button>
+      <button class="tab" data-p="p6">看进程与意向<small>总控台 / 意向登记</small></button>
+    </div>
+    <div class="pane on" id="p1">
+      <h3>核验科研成果 → 复现台</h3>
+      <p>12 条研究条目逐条分级（A 1 / B 7 / C 4），唯一可代码复现的是 P04（Reddit GPT 社区实证研究），唯一 A 级是 P12（VTEP 白皮书与 Solidity 原型）。12 条原件 PDF 均不在公开工作区，所以这里只到 L1 规格级。</p>
+      <div class="meta"><span class="chip">L1 规格 ✅</span><span class="chip y">L2 需数据授权</span><span class="chip y">L3 未开始</span><span class="chip g">不发布未复现结果</span></div>
+      <a class="btn p" href="https://sinyu1998-eng.github.io/research-repro/">打开复现台 ↗</a>
+    </div>
+    <div class="pane" id="p2">
+      <h3>看算力基准 → OpenSilicon</h3>
+      <p>第三方基准框架、当代 GPU 适配、自动代码生成的路线。<code>BENCH_SPEC.md</code> 先写死「怎样算一次可信测量」，拿到卡之前不发布任何跑分。</p>
+      <div class="meta"><span class="chip">BENCH_SPEC 在线</span><span class="chip y">P1 需 NVIDIA 卡</span><span class="chip g">失败复现同样发布</span></div>
+      <a class="btn p" href="https://sinyu1998-eng.github.io/opensilicon/">打开 OpenSilicon ↗</a>
+      <a class="btn s" href="https://sinyu1998-eng.github.io/compute/">算力价格台 ↗</a>
+    </div>
+    <div class="pane" id="p3">
+      <h3>看眼镜功能 → 宣传片与功能全集</h3>
+      <p>16 幕、32 项功能，逐条标成「已实现 13 / 工程目标 8 组 / 规划 9」。无声字幕版，1920×1080、67.2s、H.264。真机实拍与旁白仍缺，不伪装成实拍。</p>
+      <div class="meta"><span class="chip">已实现 13</span><span class="chip y">工程目标 8 组</span><span class="chip y">规划 9</span></div>
+      <a class="btn p" href="https://sinyu1998-eng.github.io/glasses-film/">打开宣传片 ↗</a>
+    </div>
+    <div class="pane" id="p4">
+      <h3>联系 / 付款 → 统一接入组件</h3>
+      <p>所有站点共用一份配置（CPK v1.0.12）与 A/B 稳定分桶。<strong>收款方式仍是唯一硬缺口</strong>：未配置时组件降级为「按订单索取安全收款信息」，不显示假二维码、不编支付链接。</p>
+      <div class="meta"><span class="chip">联系入口已核验</span><span class="chip y">收款方式待本人提供</span><span class="chip">A/B 已铺好</span></div>
+      <a class="btn p" href="https://sinyu1998-eng.github.io/pay/">打开 /pay/ ↗</a>
+      <a class="btn s" href="mailto:sinyu1998@gmail.com">写邮件 ↗</a>
+    </div>
+    <div class="pane" id="p5">
+      <h3>参与共治 → GOVERNANCE / RFC</h3>
+      <p>架构与口径变更走公开 RFC（公示 ≥ 7 天），贡献者按被 merge 的实质贡献晋升，决议用「决议-责任人-时限」留痕。失败的复现与反对意见同样保留，不删不改。</p>
+      <div class="meta"><span class="chip">Apache-2.0</span><span class="chip">RFC 流程</span><span class="chip g">反证同样发布</span></div>
+      <a class="btn p" href="https://github.com/sinyu1998-eng/research-repro/blob/main/GOVERNANCE.md">查看章程 ↗</a>
+      <a class="btn s" href="https://github.com/sinyu1998-eng/research-repro/issues">提 issue ↗</a>
+    </div>
+    <div class="pane" id="p6">
+      <h3>看进程与意向 → 总控台</h3>
+      <p>项目台账、渠道核验、客户意向台账、每日草稿 A/B 全部由只读脚本复跑生成。客户意向只认 GitHub issue 的 <code>intent</code> 标签或 <code>[意向]</code> 标题，当前真实 0 条；内部工程 issue 35 条明确不计入。</p>
+      <div class="meta"><span class="chip">只读审计</span><span class="chip">草稿绝不自动发送</span><span class="chip g">意向真实 0 条</span></div>
+      <a class="btn p" href="https://sinyu1998-eng.github.io/intent/">意向登记 ↗</a>
+      <a class="btn s" href="https://github.com/sinyu1998-eng">GitHub 主页 ↗</a>
+    </div>
+  </div>
+</section>
+
+<section id="layers">
+  <div class="sec-head"><div class="kick">Capability Layers</div><h2>三条真实能力带</h2>
+  <p class="lead">不是产品宣传，是三条已经能点开、能核验的能力。每张卡都标了当前状态与缺什么。</p></div>
+  <div class="grid3">
+    <div class="card"><div class="ico">01</div><div class="label">Verifiable Research</div><h3>可验证研究</h3>
+      <p>把「谁做过什么」从自述变成可复核的档案：论文台账、复现性矩阵、白皮书全文、决议留痕。</p>
+      <ul><li>12 条研究条目分级（A1/B7/C4）</li><li>P04 方法级复现骨架，未授权不造数据</li><li>VTEP 白皮书与 Solidity 原型</li></ul>
+      <span class="chip y">L2 需原件与数据授权</span><div style="margin-top:12px"><a class="go" href="https://sinyu1998-eng.github.io/research-repro/">复现台 ↗</a> · <a class="go" href="https://sinyu1998-eng.github.io/research/">研究档案 ↗</a></div></div>
+    <div class="card"><div class="ico">02</div><div class="label">Reproducible Benchmarks</div><h3>可复现基准</h3>
+      <p>规范先行：环境指纹、采样口径、内存与精度口径、产物哈希，全部在拿到硬件之前写死。</p>
+      <ul><li>BENCH_SPEC / REPRODUCIBILITY 在线</li><li>OpenSilicon 对标定位（P0 inception）</li><li>算力价格台 <code>pricing.json</code> 可核验</li></ul>
+      <span class="chip y">未跑任何实测</span><div style="margin-top:12px"><a class="go" href="https://sinyu1998-eng.github.io/opensilicon/">OpenSilicon ↗</a> · <a class="go" href="https://sinyu1998-eng.github.io/compute/">价格台 ↗</a></div></div>
+    <div class="card"><div class="ico">03</div><div class="label">Reachable &amp; Payable</div><h3>可联系、可付款</h3>
+      <p>每个项目提前铺 A/B，统一联系入口与付款组件；配置缺失时诚实降级，不伪装已接通。</p>
+      <ul><li>CPK v1.0.12 / EXP-20 统一配置源</li><li>20 个实验号的稳定分桶</li><li>19 个线上渠道全部 200</li></ul>
+      <span class="chip y">真实收款方式待提供</span><div style="margin-top:12px"><a class="go" href="https://sinyu1998-eng.github.io/pay/">/pay/ ↗</a> · <a class="go" href="https://sinyu1998-eng.github.io/intent/">意向登记 ↗</a></div></div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="sec-head"><div class="kick">The Stack</div><h2>资产栈：底层 / 接入层 / 公开层</h2>
+  <p class="lead">六条 AI 与具身版图带是底层资产，统一接入是中间层，公开构建是上层。逐仓标「有代码」还是「仅叙事」，不硬塞。</p></div>
+  <div class="stack">
+    <div class="layer"><div><b>上层 · 公开构建</b><small>Build in public</small></div><span>本页 · 构建日志 · CHANGELOG · llms.txt 机器可读索引 · 决议与督办 · 只读核验脚本</span></div>
+    <div class="layer"><div><b>中间层 · 统一接入</b><small>CPK + A/B + 总控台</small></div><span>config.js 单一配置源 · contact-pay-kit 浮标 · 项目台账 / 意向台账 / 每日草稿（只写文件，绝不发送）</span></div>
+    <div class="layer"><div><b>底层 · 六条版图带</b><small>真实资产</small></div><span>① 感知/视觉（眼镜） ② 决策/Agent（ai-steam、powercontext） ③ 算力/推理（opensilicon、/compute/） ④ 可信/结算（VTEP、kite-x402） ⑤ 具身/机器人（robot-dog-music-app） ⑥ 数据/研究（复现台、证据包）</span></div>
+  </div>
+</section>
+
+<section id="buildlog">
+  <div class="sec-head"><div class="kick">Build Log</div><h2>公开构建日志</h2>
+  <p class="lead">按时间倒序的真实构建记录。每条都有 commit、核验结果或可复跑命令，没有「大概做了」这种条目。完整版见 <a href="https://github.com/sinyu1998-eng/buildinpublic/blob/main/BUILD_LOG.md">BUILD_LOG.md</a>。</p></div>
+  <div class="tl">
+    <div class="ev"><div class="t">2026-12-22 01:30 GMT+8 · ITER-04</div><h4>Build in Public 站点上线 · CPK v1.0.12 / EXP-20</h4><p>致敬型复刻（结构与视觉语言），内容全部为原创真实资产。<code>buildinpublic</code> 公开仓 + Pages；CPK 升级并进统一浮标；A/B 稳定分桶验证通过。</p></div>
+    <div class="ev"><div class="t">2026-12-22 01:26 GMT+8 · ITER-03</div><h4>科研成果复现台 · CPK v1.0.11 / EXP-19</h4><p><code>research-repro</code> 公开仓：12 条复现矩阵、P04 方法级骨架、VTEP 清单、共治章程。只读核验 PASS 16 / FAIL 0，0 个 JS 错误，390px 无溢出。</p></div>
+    <div class="ev"><div class="t">2026-12-22 01:40 GMT+8 · ITER-02</div><h4>只读迭代复跑 · 今夜快照</h4><p><code>audit_projects.py</code> + <code>collect_intents.py</code> + <code>daily_draft.py</code>：31 仓、20 公开、19/19 渠道 200、客户意向 0 条，草稿 A/B 生成但未发送。</p></div>
+    <div class="ev"><div class="t">2026-12-21 · ITER-01</div><h4>OpenSilicon 与眼镜宣传片 · EXP-17 / EXP-18</h4><p>对标项目建仓（P0 inception，不发布未复现跑分）；16 幕 / 32 项功能宣传片上线，已实现与规划项分开标注。</p></div>
+    <div class="ev"><div class="t">2026-12-18 · BASELINE</div><h4>项目总控台与研究档案</h4><p>29 仓基线、19 个线上 200、论文台账 12 条、客户意向登记页与每日草稿工作流上线。</p></div>
+  </div>
+</section>
+
+<section id="metrics">
+  <div class="band">
+    <div><b>31</b><span>仓库 · 只读 API 实测</span></div>
+    <div><b>20</b><span>公开仓库</span></div>
+    <div><b>19/19</b><span>线上渠道 200</span></div>
+    <div><b>12</b><span>研究条目分级</span></div>
+    <div><b>16/16</b><span>只读核验 PASS</span></div>
+    <div><b>0</b><span>JS 错误 · 真实意向 0 条</span></div>
+  </div>
+</section>
+
+<section id="decisions">
+  <div class="sec-head"><div class="kick">Decisions &amp; Follow-through</div><h2>决议与督办（决议 — 责任人 — 时限）</h2>
+  <p class="lead">公开构建也得有收口。今夜唯一真正卡住的，是「需要你本人授权/操作」那一栏。</p></div>
+  <table>
+    <tr><th>编号</th><th>决议</th><th>责任人</th><th>时限</th><th>验收证据 / 状态</th></tr>
+    <tr><td>D-01</td><td>上线复现台与公开构建站点，带 A/B 与统一接入</td><td>大管家</td><td>12-22</td><td class="ok">已闭环 · HTTP 200 + QA 全绿</td></tr>
+    <tr><td>D-02</td><td>只读迭代复跑，产出真实快照与草稿（不发送）</td><td>大管家</td><td>12-22</td><td class="ok">已闭环 · 今夜快照</td></tr>
+    <tr><td>D-03</td><td>商业化线索台账与 AI/具身版图映射</td><td>大管家</td><td>12-22</td><td class="ok">已闭环 · 管理文档</td></tr>
+    <tr><td>D-04</td><td>真实收款方式接入 /pay/</td><td class="warn">本人</td><td>12-25</td><td class="warn">待本人 · 唯一硬缺口</td></tr>
+    <tr><td>D-05</td><td>boli 家具群回应（话术已备）</td><td class="warn">本人</td><td>12-22 12:00</td><td class="warn">待本人 · 不代发</td></tr>
+    <tr><td>D-06</td><td>论文原件 / P04 数据授权 / 账号授权范围</td><td class="warn">本人</td><td>12-31 起</td><td class="warn">待本人 · 决定 L2 能否启动</td></tr>
+  </table>
+</section>
+
+<section id="faq">
+  <div class="sec-head"><div class="kick">FAQ</div><h2>口径问题，先答清楚</h2></div>
+  <details open><summary>这个站和 Cloudsway 是什么关系？</summary><p>只是<strong>信息架构与视觉语言的致敬型参考</strong>：Hero、需求路由表、能力层卡片、资产栈、用例与 FAQ 的结构，以及科技蓝 + 手绘质感背景的处理方式。品牌名、Logo、文案、图片、产品定义全部原创，属于 Qianru (Carol) Huang / CloudSail 的真实资产，不复制对方任何受保护内容，也不冒充对方。</p></details>
+  <details><summary>为什么说「build in public」，公开了什么？</summary><p>公开的是<strong>过程与证据</strong>：构建日志时间线、CHANGELOG、机器可读 <code>llms.txt</code> 与结构化文案、决议与督办表、只读核验脚本、真实只读审计数字、以及每个实验号（EXP-01～20）的 A/B 配置。失败的复现、待本人的卡点、0 条客户意向都照实写。</p></details>
+  <details><summary>科研成果「复现」了吗？</summary><p>没有。12 条原件 PDF 均不在公开工作区，公开学术检索也无归属记录，所以只做到 <strong>L1 规格级</strong>：复现矩阵、方法级骨架、数据 schema、环境锁定、判据。<code>pipeline.py</code> 在无授权数据时退出码 2 并明确拒绝造数据。只有第三方独立复现（L3）亮了才能说「已复现」。</p></details>
+  <details><summary>会成为「高星开源贡献者」吗？</summary><p>不刷 star、不刷 fork、不做空提交、不把 fork 的上游提交算作本人贡献。基线是自有仓库 0 star / 0 fork、158 次本人提交。路线是 90 天内积累被 merge 的真实 PR 与第三方使用证据，把「高星」当结果而不是 KPI。</p></details>
+  <details><summary>「抗审查的去中心化 GitHub」做了吗？</summary><p>做合规的那一半：抗单点故障、可迁移、自主可控、社区共治（多远端镜像 + SHA-256 归档 + 开放许可证 + 公开 RFC）。<strong>不做</strong>规避平台合规审查、绕过内容治理、对抗监管的实现，也不把这些词写进对外材料。</p></details>
+  <details><summary>怎么联系、怎么付款？</summary><p>联系入口由统一组件接管，邮件 <a href="mailto:sinyu1998@gmail.com">sinyu1998@gmail.com</a>。收款方式目前仍由本人提供，未配置时组件降级为「按订单索取安全收款信息」——不显示假二维码、不编支付链接。这是当前唯一硬缺口。</p></details>
+  <details><summary>这八小时里「自由探索」到底发生了什么？</summary><p>是这一轮内的密集真实迭代：多轮 commit、多份公开构建资产、多次 HTTP / Playwright / A/B / CPK 核验，以及一份记录「试过什么、哪些成立、哪些不成立」的探索笔记。<strong>不是</strong> 8 小时无人值守登录账号运行；任何账号登录、发送、签署动作仍需你醒来授权。</p></details>
+</section>
+
+<footer>
+  <div class="disc"><strong>口径纪律</strong>：不编顶会一作/高星项目/收款码/支付链接；不刷贡献；不伪装已发送/已报名/已开通/已实测；不把在审写成已发表、把规划写成实测、把规格写成已复现；不做规避平台合规审查的实现。所有关键判断附可复跑命令。</div>
+  Qianru (Carol) Huang · CloudSail｜<a href="https://github.com/sinyu1998-eng">GitHub</a> · <a href="https://sinyu1998-eng.github.io/research-repro/">复现台</a> · <a href="https://sinyu1998-eng.github.io/research/">研究档案</a> · <a href="llms.txt">llms.txt</a><br>
+  本页 A/B 与统一联系/付款组件由 CPK 接管；组件未配置收款方式时诚实降级。
+</footer>
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+    document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
+    t.classList.add('on');
+    var p=document.getElementById(t.dataset.p); if(p) p.classList.add('on');
+  });
+});
+</script>
+<script src="https://sinyu1998-eng.github.io/pay/kit/config.js?v=1.0.12"></script>
+<script src="https://sinyu1998-eng.github.io/pay/kit/contact-pay-kit.js?v=1.0.12"></script>
+</body>
+</html>

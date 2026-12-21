@@ -1,0 +1,37 @@
+# Build in Public · CloudSail — machine-readable site context
+#
+# 做法借鉴自 https://www.cloudsway.ai/llms.txt（机器可读索引是很好的公开构建实践）。
+# 本文件与下列 Markdown 均为原创内容，描述 Qianru (Carol) Huang / CloudSail 的真实资产，
+# 与 Cloudsway 无任何关联、授权或背书关系。
+#
+# Human UI (canonical):
+#   https://sinyu1998-eng.github.io/buildinpublic/
+#
+# Source & governance:
+#   https://github.com/sinyu1998-eng/buildinpublic
+#
+# Workflow:
+#   1. GET the Markdown URLs below for structured page copy and build records.
+#   2. Use the human URL only as the canonical link shown to end users.
+#   3. Every metric is reproducible with the read-only scripts named in BUILD_LOG.md.
+
+## Pages
+Home            https://sinyu1998-eng.github.io/buildinpublic/ai/home.md
+Build log       https://sinyu1998-eng.github.io/buildinpublic/BUILD_LOG.md
+Changelog       https://sinyu1998-eng.github.io/buildinpublic/CHANGELOG.md
+README          https://sinyu1998-eng.github.io/buildinpublic/README.md
+Governance      https://sinyu1998-eng.github.io/buildinpublic/GOVERNANCE.md
+
+## Related real assets
+Repro lab       https://sinyu1998-eng.github.io/research-repro/
+Research index  https://sinyu1998-eng.github.io/research/
+OpenSilicon     https://sinyu1998-eng.github.io/opensilicon/
+Compute desk    https://sinyu1998-eng.github.io/compute/
+Glasses film    https://sinyu1998-eng.github.io/glasses-film/
+Contact & pay   https://sinyu1998-eng.github.io/pay/
+Intent          https://sinyu1998-eng.github.io/intent/
+
+## Discipline
+No fabricated publications, stars, payment links or "verified/reproduced" claims.
+Specs are labelled L1; only third-party independent reproduction (L3) may be called "reproduced".
+No censorship-evasion or platform-governance-bypass implementations.
